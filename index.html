@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>osu! Mapping Mentee Application - Amats</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #ff66aa 0%, #ff99cc 50%, #ffb3d9 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #ff66aa;
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .question-container {
+            display: none;
+        }
+
+        .question-container.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .question {
+            font-size: 1.2rem;
+            color: #333;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .options {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .option-btn {
+            flex: 1;
+            min-width: 120px;
+            padding: 15px 25px;
+            border: 2px solid #ff66aa;
+            background: white;
+            color: #ff66aa;
+            border-radius: 10px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .option-btn:hover {
+            background: #ff66aa;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .text-input, .file-input-wrapper {
+            width: 100%;
+        }
+
+        .text-input input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .text-input input:focus {
+            outline: none;
+            border-color: #ff66aa;
+        }
+
+        .next-btn {
+            margin-top: 20px;
+            width: 100%;
+            padding: 15px;
+            background: #ff66aa;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.3s;
+            font-weight: 600;
+        }
+
+        .next-btn:hover {
+            background: #e05599;
+        }
+
+        .file-input-wrapper {
+            border: 2px dashed #ff66aa;
+            border-radius: 10px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .file-input-wrapper:hover {
+            background: #fff0f5;
+        }
+
+        .file-input-wrapper input {
+            display: none;
+        }
+
+        .file-label {
+            color: #ff66aa;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .file-preview {
+            margin-top: 15px;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .thank-you {
+            text-align: center;
+            display: none;
+        }
+
+        .thank-you.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .thank-you h2 {
+            color: #ff66aa;
+            font-size: 2rem;
+            margin-bottom: 15px;
+        }
+
+        .thank-you p {
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        .success {
+            text-align: center;
+            display: none;
+        }
+
+        .success.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .success h2 {
+            color: #ff66aa;
+            font-size: 2rem;
+            margin-bottom: 15px;
+        }
+
+        .success p {
+            color: #666;
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+        }
+
+        .osu-logo {
+            font-size: 3rem;
+            margin-bottom: 20px;
+        }
+
+        .progress-bar {
+            height: 4px;
+            background: #eee;
+            border-radius: 2px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #ff66aa;
+            transition: width 0.3s ease;
+        }
+
+        .restart-btn {
+            padding: 12px 30px;
+            background: #ff66aa;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        .restart-btn:hover {
+            background: #e05599;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="osu-logo">🎵</div>
+            <h1>osu! Mapping Mentee Application</h1>
+            <p>Mentor: Amats</p>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressBar" style="width: 0%"></div>
+        </div>
+
+        <!-- Question 1: Are you a girl? -->
+        <div class="question-container active" data-question="1">
+            <p class="question">Are you a girl?</p>
+            <div class="options">
+                <button class="option-btn" onclick="handleAnswer(1, 'yes')">Yes</button>
+                <button class="option-btn" onclick="handleAnswer(1, 'no')">No</button>
+            </div>
+        </div>
+
+        <!-- Question 2: Are you from Israel? -->
+        <div class="question-container" data-question="2">
+            <p class="question">Are you from Israel?</p>
+            <div class="options">
+                <button class="option-btn" onclick="handleAnswer(2, 'yes')">Yes</button>
+                <button class="option-btn" onclick="handleAnswer(2, 'no')">No</button>
+            </div>
+        </div>
+
+        <!-- Question 3: How long mapping? -->
+        <div class="question-container" data-question="3">
+            <p class="question">How long have you been mapping?</p>
+            <div class="text-input">
+                <input type="text" id="mappingTime" placeholder="e.g., 6 months, 2 years...">
+            </div>
+            <button class="next-btn" onclick="handleTextAnswer(3, 'mappingTime')">Next</button>
+        </div>
+
+        <!-- Question 4: Audio recording -->
+        <div class="question-container" data-question="4">
+            <p class="question">Send an audio recording of your voice</p>
+            <div class="file-input-wrapper" onclick="document.getElementById('audioFile').click()">
+                <input type="file" id="audioFile" accept="audio/*" onchange="handleFileSelect(this, 'audio')">
+                <span class="file-label">📁 Click to upload audio</span>
+                <div class="file-preview" id="audioPreview"></div>
+            </div>
+            <button class="next-btn" onclick="handleFileAnswer(4, 'audioFile')">Next</button>
+        </div>
+
+        <!-- Question 5: Picture -->
+        <div class="question-container" data-question="5">
+            <p class="question">Send a picture of you</p>
+            <div class="file-input-wrapper" onclick="document.getElementById('pictureFile').click()">
+                <input type="file" id="pictureFile" accept="image/*" onchange="handleFileSelect(this, 'image')">
+                <span class="file-label">📷 Click to upload photo</span>
+                <div class="file-preview" id="picturePreview"></div>
+            </div>
+            <button class="next-btn" onclick="handleFileAnswer(5, 'pictureFile')">Next</button>
+        </div>
+
+        <!-- Question 6: Goals -->
+        <div class="question-container" data-question="6">
+            <p class="question">What are your goals in mapping?</p>
+            <div class="text-input">
+                <input type="text" id="goals" placeholder="Share your mapping aspirations...">
+            </div>
+            <button class="next-btn" onclick="handleTextAnswer(6, 'goals')">Next</button>
+        </div>
+
+        <!-- Question 7: Submissive? -->
+        <div class="question-container" data-question="7">
+            <p class="question">Are you willing to be submissive?<br><small>(This is important since if you're dominant I can't teach you)</small></p>
+            <div class="options">
+                <button class="option-btn" onclick="handleAnswer(7, 'yes')">Yes</button>
+                <button class="option-btn" onclick="handleAnswer(7, 'no')">No</button>
+            </div>
+        </div>
+
+        <!-- Question 8: Discord tag -->
+        <div class="question-container" data-question="8">
+            <p class="question">What's your Discord tag?</p>
+            <div class="text-input">
+                <input type="text" id="discordTag" placeholder="username#1234">
+            </div>
+            <button class="next-btn" onclick="handleTextAnswer(8, 'discordTag')">Next</button>
+        </div>
+
+        <!-- Question 9: Profile link -->
+        <div class="question-container" data-question="9">
+            <p class="question">Link your osu! profile</p>
+            <div class="text-input">
+                <input type="text" id="profileLink" placeholder="https://osu.ppy.sh/users/...">
+            </div>
+            <button class="next-btn" onclick="submitApplication()">Submit Application</button>
+        </div>
+
+        <!-- Thank you screen (rejection) -->
+        <div class="thank-you" id="thankYouScreen">
+            <div class="osu-logo">🌸</div>
+            <h2>Thank You for Participating!</h2>
+            <p>We appreciate your interest, but unfortunately you don't meet the requirements for this mentorship program.</p>
+            <button class="restart-btn" onclick="restart()">Start Over</button>
+        </div>
+
+        <!-- Success screen -->
+        <div class="success" id="successScreen">
+            <div class="osu-logo">🎉</div>
+            <h2>Application Submitted!</h2>
+            <p>Thank you for applying! Amats will review your application and contact you soon.</p>
+            <button class="restart-btn" onclick="restart()">Submit Another</button>
+        </div>
+    </div>
+
+    <script>
+        let currentQuestion = 1;
+        const totalQuestions = 9;
+        const answers = {};
+
+        function updateProgress() {
+            const progress = (currentQuestion / totalQuestions) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+
+        function showQuestion(num) {
+            document.querySelectorAll('.question-container').forEach(q => {
+                q.classList.remove('active');
+            });
+            document.querySelector(`[data-question="${num}"]`).classList.add('active');
+            currentQuestion = num;
+            updateProgress();
+        }
+
+        function showThankYou() {
+            document.querySelectorAll('.question-container').forEach(q => {
+                q.classList.remove('active');
+            });
+            document.querySelector('.progress-bar').style.display = 'none';
+            document.getElementById('thankYouScreen').classList.add('active');
+        }
+
+        function showSuccess() {
+            document.querySelectorAll('.question-container').forEach(q => {
+                q.classList.remove('active');
+            });
+            document.querySelector('.progress-bar').style.display = 'none';
+            document.getElementById('successScreen').classList.add('active');
+        }
+
+        function handleAnswer(question, answer) {
+            answers[question] = answer;
+
+            // Question 1: Are you a girl? No -> reject
+            if (question === 1 && answer === 'no') {
+                showThankYou();
+                return;
+            }
+
+            // Question 2: Are you from Israel? Yes -> reject
+            if (question === 2 && answer === 'yes') {
+                showThankYou();
+                return;
+            }
+
+            // Question 7: Submissive? No -> reject
+            if (question === 7 && answer === 'no') {
+                showThankYou();
+                return;
+            }
+
+            // Move to next question
+            showQuestion(question + 1);
+        }
+
+        function handleTextAnswer(question, inputId) {
+            const value = document.getElementById(inputId).value.trim();
+            if (!value) {
+                alert('Please fill in this field');
+                return;
+            }
+            answers[question] = value;
+            showQuestion(question + 1);
+        }
+
+        function handleFileSelect(input, type) {
+            const previewId = type === 'audio' ? 'audioPreview' : 'picturePreview';
+            const preview = document.getElementById(previewId);
+            
+            if (input.files && input.files[0]) {
+                const file = input.files[0];
+                if (type === 'audio') {
+                    preview.textContent = `Selected: ${file.name}`;
+                } else {
+                    preview.textContent = `Selected: ${file.name}`;
+                }
+            }
+        }
+
+        function handleFileAnswer(question, inputId) {
+            const input = document.getElementById(inputId);
+            if (!input.files || !input.files[0]) {
+                alert('Please upload a file');
+                return;
+            }
+            answers[question] = input.files[0].name;
+            showQuestion(question + 1);
+        }
+
+        function submitApplication() {
+            const profileLink = document.getElementById('profileLink').value.trim();
+            if (!profileLink) {
+                alert('Please enter your profile link');
+                return;
+            }
+            answers[9] = profileLink;
+
+            // Log all answers (in a real app, you'd send this to a server)
+            console.log('Application submitted:', answers);
+            showSuccess();
+        }
+
+        function restart() {
+            // Reset everything
+            currentQuestion = 1;
+            Object.keys(answers).forEach(key => delete answers[key]);
+            
+            // Clear inputs
+            document.querySelectorAll('input[type="text"]').forEach(input => input.value = '');
+            document.querySelectorAll('input[type="file"]').forEach(input => input.value = '');
+            document.querySelectorAll('.file-preview').forEach(p => p.textContent = '');
+            
+            // Reset UI
+            document.querySelector('.progress-bar').style.display = 'block';
+            document.getElementById('thankYouScreen').classList.remove('active');
+            document.getElementById('successScreen').classList.remove('active');
+            
+            showQuestion(1);
+        }
+
+        // Initialize progress bar
+        updateProgress();
+    </script>
+</body>
+</html>
